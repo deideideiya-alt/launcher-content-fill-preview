@@ -404,6 +404,12 @@
     white-space: nowrap;
   }
   .preview-media-btn:hover { background: rgba(47,111,228,.12); }
+  .preview-media-btn__info {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 14px; height: 14px; margin-left: 2px; flex-shrink: 0;
+    opacity: .85; cursor: help; border-radius: 50%;
+  }
+  .preview-media-btn__info:hover, .preview-media-btn__info:focus-visible { opacity: 1; outline: none; }
 
   /* 页面底部背景预览区（媒资海报左对齐） */
   .bg-preview {
@@ -539,15 +545,22 @@
     flex-shrink: 0;
   }
 
-  /* dnum / userid 输入行 */
-  .dnum-bar {
+  /* 国家 / 设备dnum / 用户userid：分行展示 */
+  .preview-form {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 12px;
     margin-bottom: 12px;
   }
+  .preview-form__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .preview-form__row--actions { margin-top: 2px; }
+  .preview-form .country-select { width: 320px; }
   .dnum-label {
+    width: 96px;
     font-size: 14px;
     color: var(--text-regular);
     display: flex;
@@ -555,7 +568,7 @@
     gap: 4px;
     flex-shrink: 0;
   }
-  .dnum-input-wrap { position: relative; width: 280px; }
+  .dnum-input-wrap { position: relative; width: 320px; }
   .dnum-input-wrap .input.is-error { border-color: var(--danger); }
   .dnum-error {
     position: absolute;
@@ -564,7 +577,7 @@
     color: var(--danger);
     display: none;
   }
-  .dnum-hint { font-size: 12px; color: var(--text-secondary); flex-basis: 100%; }
+  .dnum-hint { font-size: 12px; color: var(--text-secondary); }
 
   /* ===== 国家搜索下拉（零依赖可搜索 combobox） ===== */
   .country-select { position: relative; width: 200px; flex-shrink: 0; }
@@ -607,22 +620,6 @@
   .country-panel__empty {
     padding: 14px; font-size: 12px; color: var(--text-secondary); text-align: center;
   }
-
-  /* 预览标识类型切换（设备dnum / 用户userid） */
-  .id-type-switch {
-    display: inline-flex; align-items: center; flex-shrink: 0;
-    height: 36px; border: 1px solid var(--border); border-radius: 4px;
-    overflow: hidden; background: #fff;
-  }
-  .id-type-item {
-    display: flex; align-items: center; height: 100%; padding: 0 12px;
-    font-size: 13px; color: var(--text-regular); cursor: pointer;
-    border-right: 1px solid var(--border-light);
-    user-select: none; transition: background .15s, color .15s;
-  }
-  .id-type-item:last-child { border-right: none; }
-  .id-type-item:hover:not(.checked) { color: var(--primary); background: #f5f8ff; }
-  .id-type-item.checked { background: var(--primary); color: #fff; }
 
   /* 预览规则说明条：标识 / 推荐block位 / 下发条数 */
   .preview-meta {
@@ -1224,6 +1221,14 @@
                 <button type="button" class="preview-media-btn" id="previewMediaBtn">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
                   预览媒资
+                  <span class="preview-media-btn__info" data-preview-tip tabindex="0"
+                        role="img" aria-label="操作【存草稿】或【保存】之后才能预览算法数据。">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <circle cx="7" cy="7" r="6.2" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M7 6.2 V10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                      <circle cx="7" cy="4.1" r="0.85" fill="currentColor"/>
+                    </svg>
+                  </span>
                 </button>
               </div>
             </div>
@@ -1383,6 +1388,14 @@
                 <button type="button" class="preview-media-btn" id="previewMediaBtnEpg">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
                   预览媒资
+                  <span class="preview-media-btn__info" data-preview-tip tabindex="0"
+                        role="img" aria-label="操作【存草稿】或【保存】之后才能预览算法数据。">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <circle cx="7" cy="7" r="6.2" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M7 6.2 V10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                      <circle cx="7" cy="4.1" r="0.85" fill="currentColor"/>
+                    </svg>
+                  </span>
                 </button>
               </div>
             </div>
@@ -1490,6 +1503,14 @@
                 <button type="button" class="preview-media-btn" id="previewMediaBtnColumn">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
                   预览媒资
+                  <span class="preview-media-btn__info" data-preview-tip tabindex="0"
+                        role="img" aria-label="操作【存草稿】或【保存】之后才能预览算法数据。">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <circle cx="7" cy="7" r="6.2" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M7 6.2 V10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                      <circle cx="7" cy="4.1" r="0.85" fill="currentColor"/>
+                    </svg>
+                  </span>
                 </button>
               </div>
             </div>
@@ -1523,6 +1544,14 @@
                 <button type="button" class="preview-media-btn" id="previewMediaBtnColumnBlock">
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
                   预览媒资
+                  <span class="preview-media-btn__info" data-preview-tip tabindex="0"
+                        role="img" aria-label="操作【存草稿】或【保存】之后才能预览算法数据。">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <circle cx="7" cy="7" r="6.2" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M7 6.2 V10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                      <circle cx="7" cy="4.1" r="0.85" fill="currentColor"/>
+                    </svg>
+                  </span>
                 </button>
               </div>
             </div>
@@ -1586,35 +1615,43 @@
       </span>
     </div>
     <div class="modal__body">
-      <div class="dnum-bar">
-        <span class="dnum-label"><span class="required-mark">*</span>国家</span>
-        <div class="country-select" id="countrySelect" data-code="">
-          <button type="button" class="country-select__trigger" id="countryTrigger"
-                  role="combobox" aria-haspopup="listbox" aria-expanded="false"
-                  aria-controls="countryPanel" aria-label="选择国家">
-            <span class="country-select__value country-select__placeholder" id="countryValue">请选择国家</span>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 L6 8 L9.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <span class="country-error" id="countryError">请选择国家</span>
-          <div class="country-panel" id="countryPanel" style="display:none;">
-            <div class="country-panel__search">
-              <input class="input" type="text" id="countrySearch" placeholder="搜索国家 / Country" aria-label="搜索国家" autocomplete="off">
+      <div class="preview-form">
+        <div class="preview-form__row">
+          <span class="dnum-label"><span class="required-mark">*</span>国家</span>
+          <div class="country-select" id="countrySelect" data-code="">
+            <button type="button" class="country-select__trigger" id="countryTrigger"
+                    role="combobox" aria-haspopup="listbox" aria-expanded="false"
+                    aria-controls="countryPanel" aria-label="选择国家">
+              <span class="country-select__value country-select__placeholder" id="countryValue">请选择国家</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 L6 8 L9.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="country-error" id="countryError">请选择国家</span>
+            <div class="country-panel" id="countryPanel" style="display:none;">
+              <div class="country-panel__search">
+                <input class="input" type="text" id="countrySearch" placeholder="搜索国家 / Country" aria-label="搜索国家" autocomplete="off">
+              </div>
+              <div class="country-panel__list" id="countryList" role="listbox" aria-label="国家列表"></div>
+              <div class="country-panel__empty" id="countryEmpty" style="display:none;">未找到匹配的国家</div>
             </div>
-            <div class="country-panel__list" id="countryList" role="listbox" aria-label="国家列表"></div>
-            <div class="country-panel__empty" id="countryEmpty" style="display:none;">未找到匹配的国家</div>
           </div>
         </div>
-        <span class="dnum-label"><span class="required-mark">*</span>预览标识</span>
-        <div class="id-type-switch" id="idTypeSwitch">
-          <span class="id-type-item checked" data-type="dnum">设备dnum</span>
-          <span class="id-type-item" data-type="userid">用户userid</span>
+        <div class="preview-form__row">
+          <span class="dnum-label"><span class="required-mark">*</span>设备dnum</span>
+          <div class="dnum-input-wrap">
+            <input class="input" type="text" id="dnumInput" placeholder="请输入设备dnum" aria-required="true">
+            <span class="dnum-error" id="dnumError">请输入设备dnum</span>
+          </div>
         </div>
-        <div class="dnum-input-wrap">
-          <input class="input" type="text" id="dnumInput" placeholder="请输入设备dnum">
-          <span class="dnum-error" id="dnumError">请输入设备dnum</span>
+        <div class="preview-form__row">
+          <span class="dnum-label">用户userid</span>
+          <div class="dnum-input-wrap">
+            <input class="input" type="text" id="useridInput" placeholder="选填，可与设备dnum同时填写">
+          </div>
         </div>
-        <button type="button" class="btn btn-primary" id="previewFetchBtn">实时预览</button>
-        <span class="dnum-hint" id="dnumHint">输入设备dnum后，实时预览算法下发到该设备的推荐媒资数据</span>
+        <div class="preview-form__row preview-form__row--actions">
+          <button type="button" class="btn btn-primary" id="previewFetchBtn">实时预览</button>
+          <span class="dnum-hint" id="dnumHint">输入设备dnum后，实时预览算法下发到该设备的推荐媒资数据</span>
+        </div>
       </div>
       <div class="preview-meta" id="previewMeta"></div>
       <div id="previewResult">
@@ -1691,6 +1728,7 @@
   // ================= 预览媒资弹窗 =================
   var previewModal = document.getElementById("previewModal");
   var dnumInput = document.getElementById("dnumInput");
+  var useridInput = document.getElementById("useridInput");
   var dnumError = document.getElementById("dnumError");
   var mediaGrid = document.getElementById("mediaGrid");
   var emptyState = document.getElementById("emptyState");
@@ -1701,26 +1739,23 @@
   // columnNormal = 栏目布局·普通泳道算法场景 / feed = 栏目布局·feed流算法栏目
   var previewMode = "tab";
 
-  // ===== 预览标识：设备dnum / 用户userid（两种标识都可用于算法数据预览）=====
-  var ID_TYPE_LABEL = { dnum: "设备dnum", userid: "用户userid" };
-  var idType = "dnum";
-  function idWord() { return ID_TYPE_LABEL[idType] || "设备dnum"; }
-  function idValue() { return dnumInput.value.trim(); }
-  function applyIdType(type) {
-    if (!ID_TYPE_LABEL[type]) return;
-    idType = type;
-    document.querySelectorAll("#idTypeSwitch .id-type-item").forEach(function (el) {
-      el.classList.toggle("checked", el.dataset.type === type);
-    });
-    dnumInput.placeholder = "请输入" + idWord();
-    dnumError.textContent = "请输入" + idWord();
-    updateModalCopy();
-    resetPreview();      // 切换标识类型后清空旧输入与上一次预览结果
+  // ===== 设备dnum（必填）+ 用户userid（选填，可与dnum同时填写）=====
+  function dnumValue() { return dnumInput.value.trim(); }
+  function useridValue() { return useridInput.value.trim(); }
+  function idValue() { return dnumValue(); }
+  function idWord() { return "设备dnum"; }
+  function escapeHtml(raw) {
+    return String(raw).replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  document.getElementById("idTypeSwitch").addEventListener("click", function (e) {
-    var item = e.target.closest(".id-type-item");
-    if (item) applyIdType(item.dataset.type);
-  });
+  // 说明条中的预览标识：dnum 必填，userid 有值时一并展示
+  function idSummary(fetched) {
+    var dnumText = (fetched && dnumValue())
+      ? "设备dnum「" + escapeHtml(dnumValue()) + "」"
+      : "设备dnum（待输入）";
+    var uid = useridValue();
+    return dnumText + (uid ? " + 用户userid「" + escapeHtml(uid) + "」" : "（用户userid选填）");
+  }
 
   // ===== 国家搜索下拉：选择国家 + 输入 dnum/userid 后才有算法数据返回 =====
   var COUNTRIES = [
@@ -1921,6 +1956,7 @@
   ];
 
   function openPreviewModal() {
+    hideTooltip();
     updateModalCopy();
     updatePreviewMeta(!!idValue());   // 关闭后重开弹窗保留上次标识时，说明条同步显示
     previewModal.classList.add("visible");
@@ -2043,9 +2079,7 @@
     var el = document.getElementById("previewMeta");
     if (!el) return;
     var spec = getPreviewSpec();
-    var who = fetched && idValue()
-      ? idWord() + "「" + idValue().replace(/</g, "&lt;") + "」"
-      : idWord() + "（待输入）";
+    var who = idSummary(fetched);
     var countryText = selectedCountryCode()
       ? "国家 <b>" + selectedCountryLabel() + "</b>"
       : "国家 <b>未选择</b>";
@@ -2064,8 +2098,9 @@
   function previewKey() {
     var scene = (previewMode === "columnNormal" || previewMode === "feed")
       ? document.getElementById("algoSceneColumn").value : "";
-    // 国家参与算法下发排序：不同国家 / 不同标识 / 不同场景拿到不同媒资
-    return previewMode + "|" + idType + "|" + idValue() + "|" + scene + "|" + selectedCountryCode();
+    // 国家参与算法下发排序：不同国家 / 不同设备 / 不同用户 / 不同场景拿到不同媒资
+    return previewMode + "|dnum|" + dnumValue() + "|userid|" + useridValue() +
+      "|" + scene + "|" + selectedCountryCode();
   }
   function takeN(list, n) {
     var out = [];
@@ -2076,10 +2111,10 @@
     var titleEl = document.getElementById("modalTitle");
     var hintEl = document.getElementById("dnumHint");
     var word = idWord();
-    // 国家 + 标识两项齐备才会返回算法数据
+    // 国家 + 设备dnum 必填，用户userid 选填
     var pre = "选择国家并输入" + word + "后";
     var preEmpty = "请先选择国家，再输入" + word + "并点击「实时预览」";
-    var suffix = "（支持设备dnum / 用户userid 两种标识）";
+    var suffix = "（用户userid选填，可与设备dnum同时填写）";
     if (previewMode === "epg") {
       titleEl.textContent = "预览填充内容 · EPG直播";
       hintEl.textContent = pre + "，实时预览EPG直播栏目算法下发的频道填充数据" + suffix;
@@ -2095,7 +2130,7 @@
       emptyState.textContent = preEmpty + "，查看「" + label + "」算法下发的媒资数据";
     } else {
       titleEl.textContent = "预览填充内容";
-      hintEl.textContent = pre + "，实时预览算法下发到该" + (idType === "dnum" ? "设备" : "用户") + "的推荐媒资数据" + suffix;
+      hintEl.textContent = pre + "，实时预览算法下发到该设备的推荐媒资数据" + suffix;
       emptyState.textContent = preEmpty + "，查看算法下发的填充内容";
     }
   }
@@ -2209,9 +2244,8 @@
     }
     countrySelect.classList.remove("is-error");
     countryError.style.display = "none";
-    // 条件二：必须输入设备dnum 或 用户userid
-    var val = idValue();
-    if (!val) {
+    // 条件二：必须输入设备dnum（用户userid 选填，可同时填写）
+    if (!dnumValue()) {
       dnumInput.classList.add("is-error");
       dnumError.textContent = "请输入" + idWord();
       dnumError.style.display = "block";
@@ -2248,9 +2282,31 @@
     dnumInput.classList.remove("is-error");
     dnumError.style.display = "none";
   });
+  useridInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") fetchPreview();
+  });
 
   // ===== hover tooltip：显示完整标题 + videoId =====
   function hideTooltip() { hoverTooltip.style.display = "none"; }
+
+  // ===== 预览媒资按钮 info icon：hover / 键盘聚焦提示 =====
+  var PREVIEW_BTN_TIP = "操作【存草稿】或【保存】之后才能预览算法数据。";
+  function showPreviewBtnTip(anchor) {
+    hoverTooltip.textContent = PREVIEW_BTN_TIP;
+    hoverTooltip.style.display = "block";
+    var r = anchor.getBoundingClientRect();
+    var ttW = hoverTooltip.offsetWidth;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - ttW / 2, window.innerWidth - ttW - 8));
+    hoverTooltip.style.left = left + "px";
+    hoverTooltip.style.top = (r.top - hoverTooltip.offsetHeight - 10) + "px";
+  }
+  document.querySelectorAll("[data-preview-tip]").forEach(function (icon) {
+    icon.addEventListener("mouseenter", function () { showPreviewBtnTip(icon); });
+    icon.addEventListener("mouseleave", hideTooltip);
+    icon.addEventListener("focus", function () { showPreviewBtnTip(icon); });
+    icon.addEventListener("blur", hideTooltip);
+  });
+
   mediaGrid.addEventListener("mouseover", function (e) {
     var card = e.target.closest(".media-card");
     if (!card) return;
@@ -2351,6 +2407,7 @@
   function resetPreview() {
     invalidateResults();
     dnumInput.value = "";
+    useridInput.value = "";
     dnumInput.classList.remove("is-error");
     dnumError.style.display = "none";
     countrySelect.classList.remove("is-error");
