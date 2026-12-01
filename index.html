@@ -559,6 +559,8 @@
   }
   .preview-form__row--actions { margin-top: 2px; }
   .preview-form .country-select { width: 320px; }
+  .app-field { position: relative; width: 320px; }
+  .app-field select.is-error { border-color: var(--danger); }
   .dnum-label {
     width: 96px;
     font-size: 14px;
@@ -1617,6 +1619,20 @@
     <div class="modal__body">
       <div class="preview-form">
         <div class="preview-form__row">
+          <span class="dnum-label"><span class="required-mark">*</span>应用</span>
+          <div class="app-field">
+            <div class="select-wrapper">
+              <select id="appSelect" aria-label="选择应用">
+                <option value="">请选择应用</option>
+                <option value="tcl_channel">TCL Channel</option>
+                <option value="tv_plus">TV+</option>
+              </select>
+              <span class="select-arrow"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 L6 8 L9.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <span class="dnum-error" id="appError">请选择应用</span>
+          </div>
+        </div>
+        <div class="preview-form__row">
           <span class="dnum-label"><span class="required-mark">*</span>国家</span>
           <div class="country-select" id="countrySelect" data-code="">
             <button type="button" class="country-select__trigger" id="countryTrigger"
@@ -1632,6 +1648,26 @@
               </div>
               <div class="country-panel__list" id="countryList" role="listbox" aria-label="国家列表"></div>
               <div class="country-panel__empty" id="countryEmpty" style="display:none;">未找到匹配的国家</div>
+            </div>
+          </div>
+        </div>
+        <!-- 仅 feed流算法栏目展示 -->
+        <div class="preview-form__row" id="langRow" style="display:none;">
+          <span class="dnum-label"><span class="required-mark">*</span>语言</span>
+          <div class="country-select" id="langSelect" data-code="" data-label="">
+            <button type="button" class="country-select__trigger" id="langTrigger"
+                    role="combobox" aria-haspopup="listbox" aria-expanded="false"
+                    aria-controls="langList" aria-label="选择语言">
+              <span class="country-select__value country-select__placeholder" id="langValue">请选择语言</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5 L6 8 L9.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span class="country-error" id="langError">请选择语言</span>
+            <div class="country-panel" id="langPanel" style="display:none;">
+              <div class="country-panel__search">
+                <input class="input" type="text" id="langSearch" placeholder="搜索语言 / Language" aria-label="搜索语言" autocomplete="off">
+              </div>
+              <div class="country-panel__list" id="langList" role="listbox" aria-label="语言列表"></div>
+              <div class="country-panel__empty" id="langEmpty" style="display:none;">未找到匹配的语言</div>
             </div>
           </div>
         </div>
@@ -1738,6 +1774,29 @@
   // tab = Tab布局 VOD 泳道 / epg = EPG直播频道
   // columnNormal = 栏目布局·普通泳道算法场景 / feed = 栏目布局·feed流算法栏目
   var previewMode = "tab";
+
+  // ===== 应用（所有预览弹窗的首个筛选项，必填）=====
+  var appSelect = document.getElementById("appSelect");
+  var appError = document.getElementById("appError");
+  function appValue() { return appSelect.value || ""; }
+  function appLabel() {
+    return appSelect.selectedOptions[0] ? appSelect.selectedOptions[0].textContent : "";
+  }
+  function isFeedMode() { return previewMode === "feed"; }
+  function hasPreviewInputs() {
+    return !!appValue() && !!selectedCountryCode() && !!dnumValue() &&
+      (!isFeedMode() || !!selectedLangCode());
+  }
+  appSelect.addEventListener("change", function () {
+    appSelect.classList.remove("is-error");
+    appError.style.display = "none";
+    if (previewModal.classList.contains("visible")) {
+      if (hasPreviewInputs()) fetchPreview();
+      else { invalidateResults(); updatePreviewMeta(false); }
+    } else {
+      updatePreviewMeta(false);
+    }
+  });
 
   // ===== 设备dnum（必填）+ 用户userid（选填，可与dnum同时填写）=====
   function dnumValue() { return dnumInput.value.trim(); }
@@ -1897,7 +1956,133 @@
   });
   window.addEventListener("resize", function () {
     if (countryPanel.style.display !== "none") positionCountryPanel();
+    if (langPanel.style.display !== "none") positionLangPanel();
   });
+
+  // ===== 语言搜索下拉：仅「栏目布局 / 泳道 / feed流算法栏目」展示 =====
+  var LANGUAGES = [
+    { code: "pt", zh: "葡萄牙语", en: "Portuguese" },
+    { code: "pt-BR", zh: "葡萄牙语（巴西）", en: "Portuguese (Brazil)" },
+    { code: "fr", zh: "法语", en: "French" },
+    { code: "en", zh: "英语", en: "English" },
+    { code: "es", zh: "西班牙语", en: "Spanish" },
+    { code: "de", zh: "德语", en: "German" },
+    { code: "hi", zh: "印地语", en: "Hindi" },
+    { code: "it", zh: "意大利语", en: "Italian" },
+    { code: "ar", zh: "阿拉伯语", en: "Arabic" },
+    { code: "id", zh: "印尼语", en: "Indonesian" },
+    { code: "th", zh: "泰语", en: "Thai" },
+    { code: "ja", zh: "日语", en: "Japanese" },
+    { code: "ko", zh: "韩语", en: "Korean" },
+    { code: "ru", zh: "俄语", en: "Russian" },
+    { code: "tr", zh: "土耳其语", en: "Turkish" }
+  ];
+  var langSelect = document.getElementById("langSelect");
+  var langTrigger = document.getElementById("langTrigger");
+  var langValue = document.getElementById("langValue");
+  var langError = document.getElementById("langError");
+  var langPanel = document.getElementById("langPanel");
+  var langSearch = document.getElementById("langSearch");
+  var langList = document.getElementById("langList");
+  var langEmpty = document.getElementById("langEmpty");
+  var langOptions = [];
+  var langActive = 0;
+  function selectedLangCode() { return langSelect.dataset.code || ""; }
+  function selectedLangLabel() { return langSelect.dataset.label || ""; }
+  function positionLangPanel() {
+    var r = langTrigger.getBoundingClientRect();
+    langPanel.style.left = r.left + "px";
+    langPanel.style.top = (r.bottom + 4) + "px";
+    langPanel.style.width = Math.max(280, r.width) + "px";
+  }
+  function renderLangOptions(q) {
+    var kw = (q || "").trim().toLowerCase();
+    langOptions = LANGUAGES.filter(function (l) {
+      return !kw || l.zh.indexOf(kw) >= 0 ||
+        l.en.toLowerCase().indexOf(kw) >= 0 || l.code.toLowerCase().indexOf(kw) >= 0;
+    });
+    if (langActive >= langOptions.length) langActive = 0;
+    langList.innerHTML = langOptions.map(function (l, i) {
+      return '<div class="country-option' + (i === langActive ? " is-active" : "") + '"' +
+        ' id="langOption-' + i + '" role="option" data-code="' + l.code + '"' +
+        ' aria-selected="' + (selectedLangCode() === l.code) + '">' +
+        '<span>' + l.zh + '<span class="country-option__en">' + l.en + '</span></span>' +
+        '<span class="country-option__code">' + l.code + '</span></div>';
+    }).join("");
+    langEmpty.style.display = langOptions.length ? "none" : "block";
+    langTrigger.setAttribute("aria-activedescendant",
+      langOptions.length ? "langOption-" + langActive : "");
+  }
+  function openLangPanel() {
+    langSearch.value = "";
+    langActive = 0;
+    renderLangOptions("");
+    positionLangPanel();
+    langPanel.style.display = "block";
+    langTrigger.setAttribute("aria-expanded", "true");
+    setTimeout(function () { langSearch.focus(); }, 0);
+  }
+  function closeLangPanel() {
+    langPanel.style.display = "none";
+    langTrigger.setAttribute("aria-expanded", "false");
+    langTrigger.removeAttribute("aria-activedescendant");
+  }
+  function selectLanguage(code) {
+    var l = LANGUAGES.filter(function (x) { return x.code === code; })[0];
+    if (!l) return;
+    langSelect.dataset.code = l.code;
+    langSelect.dataset.label = l.zh + " " + l.en + " (" + l.code + ")";
+    langValue.textContent = l.zh + " " + l.en;
+    langValue.classList.remove("country-select__placeholder");
+    langSelect.classList.remove("is-error");
+    langError.style.display = "none";
+    closeLangPanel();
+    langTrigger.focus();
+    if (previewModal.classList.contains("visible") && isFeedMode()) {
+      if (hasPreviewInputs()) fetchPreview();
+      else { invalidateResults(); updatePreviewMeta(false); }
+    } else {
+      updatePreviewMeta(false);
+    }
+  }
+  langTrigger.addEventListener("click", function () {
+    if (langPanel.style.display === "none") openLangPanel();
+    else closeLangPanel();
+  });
+  langSearch.addEventListener("input", function () {
+    langActive = 0;
+    renderLangOptions(this.value);
+  });
+  langSearch.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!langOptions.length) return;
+      langActive = (langActive + (e.key === "ArrowDown" ? 1 : -1) + langOptions.length) % langOptions.length;
+      renderLangOptions(langSearch.value);
+      var act = langList.querySelector(".country-option.is-active");
+      if (act && act.scrollIntoView) act.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (langOptions[langActive]) selectLanguage(langOptions[langActive].code);
+    } else if (e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation();
+      closeLangPanel(); langTrigger.focus();
+    }
+  });
+  langList.addEventListener("click", function (e) {
+    var opt = e.target.closest(".country-option");
+    if (opt) selectLanguage(opt.dataset.code);
+  });
+  document.addEventListener("mousedown", function (e) {
+    if (langPanel.style.display !== "none" && !langSelect.contains(e.target)) closeLangPanel();
+  });
+  document.querySelector(".modal__body").addEventListener("scroll", function () {
+    if (langPanel.style.display !== "none") closeLangPanel();
+  });
+  function updateConditionalFields() {
+    document.getElementById("langRow").style.display = isFeedMode() ? "" : "none";
+    if (!isFeedMode()) closeLangPanel();
+  }
 
   // 模拟算法下发数据（真实环境替换为接口返回）
   var MOCK_MEDIA = [
@@ -1957,6 +2142,7 @@
 
   function openPreviewModal() {
     hideTooltip();
+    updateConditionalFields();
     updateModalCopy();
     updatePreviewMeta(!!idValue());   // 关闭后重开弹窗保留上次标识时，说明条同步显示
     previewModal.classList.add("visible");
@@ -1966,6 +2152,7 @@
   }
   function closePreviewModal() {
     closeCountryPanel();
+    closeLangPanel();
     previewModal.classList.remove("visible");
     document.body.style.overflow = "";
     hideTooltip();
@@ -1982,7 +2169,11 @@
     if (e.target === previewModal) closePreviewModal();
   });
   document.addEventListener("keydown", function (e) {
-    // 国家下拉展开时，Esc 只收起下拉，不关闭整个弹窗
+    // 国家/语言下拉展开时，Esc 只收起下拉，不关闭整个弹窗
+    if (e.key === "Escape" && langPanel.style.display !== "none") {
+      closeLangPanel();
+      return;
+    }
     if (e.key === "Escape" && countryPanel.style.display !== "none") {
       closeCountryPanel();
       return;
@@ -2080,9 +2271,15 @@
     if (!el) return;
     var spec = getPreviewSpec();
     var who = idSummary(fetched);
+    var appText = appValue()
+      ? "应用 <b>" + escapeHtml(appLabel()) + "</b>"
+      : "应用 <b>未选择</b>";
     var countryText = selectedCountryCode()
-      ? "国家 <b>" + selectedCountryLabel() + "</b>"
+      ? "国家 <b>" + escapeHtml(selectedCountryLabel()) + "</b>"
       : "国家 <b>未选择</b>";
+    var langText = isFeedMode()
+      ? "<span>语言 <b>" + (selectedLangCode() ? escapeHtml(selectedLangLabel()) : "未选择") + "</b></span>"
+      : "";
     var blockText = spec.hasBlock
       ? (spec.count > 0
           ? "推荐block位 <b>" + spec.count + "</b> 个（" + formatPositions(spec.positions) + "）"
@@ -2091,15 +2288,18 @@
     var countText = spec.hasBlock
       ? "算法下发 <b>" + spec.count + "</b> 条媒资" + (spec.count > 0 ? "（与block位一一对应）" : "")
       : "算法下发 <b>24</b> 条媒资（默认）";
-    el.innerHTML = "<span>" + countryText + "</span><span>预览标识：" + who + "</span>" +
+    el.innerHTML = "<span>" + appText + "</span><span>" + countryText + "</span>" +
+      langText + "<span>预览标识：" + who + "</span>" +
       "<span>" + blockText + "</span><span>" + countText + "</span>";
     el.classList.toggle("is-warn", spec.hasBlock && spec.count === 0);
   }
   function previewKey() {
     var scene = (previewMode === "columnNormal" || previewMode === "feed")
       ? document.getElementById("algoSceneColumn").value : "";
-    // 国家参与算法下发排序：不同国家 / 不同设备 / 不同用户 / 不同场景拿到不同媒资
-    return previewMode + "|dnum|" + dnumValue() + "|userid|" + useridValue() +
+    // 应用 / 国家 / 语言（feed）/ 设备 / 用户 / 场景共同决定算法下发排序
+    return previewMode + "|app|" + appValue() +
+      "|dnum|" + dnumValue() + "|userid|" + useridValue() +
+      "|lang|" + (isFeedMode() ? selectedLangCode() : "") +
       "|" + scene + "|" + selectedCountryCode();
   }
   function takeN(list, n) {
@@ -2111,9 +2311,10 @@
     var titleEl = document.getElementById("modalTitle");
     var hintEl = document.getElementById("dnumHint");
     var word = idWord();
-    // 国家 + 设备dnum 必填，用户userid 选填
-    var pre = "选择国家并输入" + word + "后";
-    var preEmpty = "请先选择国家，再输入" + word + "并点击「实时预览」";
+    // 应用 / 国家 / 语言（feed）/ 设备dnum 必填，用户userid 选填
+    var filterText = "应用、国家" + (isFeedMode() ? "、语言" : "");
+    var pre = "选择" + filterText + "并输入" + word + "后";
+    var preEmpty = "请先选择" + filterText + "，再输入" + word + "并点击「实时预览」";
     var suffix = "（用户userid选填，可与设备dnum同时填写）";
     if (previewMode === "epg") {
       titleEl.textContent = "预览填充内容 · EPG直播";
@@ -2234,7 +2435,17 @@
   }
 
   function fetchPreview() {
-    // 条件一：必须选择国家
+    // 条件一：必须选择应用
+    if (!appValue()) {
+      appSelect.classList.add("is-error");
+      appError.style.display = "block";
+      appSelect.focus();
+      updatePreviewMeta(true);
+      return;
+    }
+    appSelect.classList.remove("is-error");
+    appError.style.display = "none";
+    // 条件二：必须选择国家
     if (!selectedCountryCode()) {
       countrySelect.classList.add("is-error");
       countryError.style.display = "block";
@@ -2244,7 +2455,17 @@
     }
     countrySelect.classList.remove("is-error");
     countryError.style.display = "none";
-    // 条件二：必须输入设备dnum（用户userid 选填，可同时填写）
+    // 条件三：feed流算法栏目必须选择语言
+    if (isFeedMode() && !selectedLangCode()) {
+      langSelect.classList.add("is-error");
+      langError.style.display = "block";
+      updatePreviewMeta(true);
+      openLangPanel();
+      return;
+    }
+    langSelect.classList.remove("is-error");
+    langError.style.display = "none";
+    // 条件四：必须输入设备dnum（用户userid 选填，可同时填写）
     if (!dnumValue()) {
       dnumInput.classList.add("is-error");
       dnumError.textContent = "请输入" + idWord();
@@ -2412,6 +2633,15 @@
     dnumError.style.display = "none";
     countrySelect.classList.remove("is-error");
     countryError.style.display = "none";
+    appSelect.classList.remove("is-error");
+    appError.style.display = "none";
+    langSelect.dataset.code = "";
+    langSelect.dataset.label = "";
+    langValue.textContent = "请选择语言";
+    langValue.classList.add("country-select__placeholder");
+    langSelect.classList.remove("is-error");
+    langError.style.display = "none";
+    closeLangPanel();
     updatePreviewMeta(false);
   }
   // 两种泳道类型的字段与排布不同，用显式 grid 行/列定位按各自截图 1:1 呈现
@@ -2509,6 +2739,7 @@
       : (mode === "column"
         ? (columnSubMode === "feed" ? "feed" : (isRecommendOn() ? "columnNormal" : "columnOff"))
         : "tab");
+    updateConditionalFields();
     updateModalCopy();
     resetPreview();
   }
