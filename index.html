@@ -1651,26 +1651,26 @@
           </div>
         </div>
         <div class="preview-form__row">
-          <span class="dnum-label">设备dnum</span>
+          <span class="dnum-label"><span class="required-mark">*</span>设备dnum</span>
           <div class="dnum-input-wrap">
-            <input class="input" type="text" id="dnumInput" placeholder="请输入设备dnum" aria-describedby="idError">
+            <input class="input" type="text" id="dnumInput" placeholder="请输入设备dnum" aria-required="true" aria-describedby="dnumError">
+            <span class="dnum-error" id="dnumError">请输入设备dnum</span>
           </div>
         </div>
         <div class="preview-form__row">
           <span class="dnum-label">用户userid</span>
           <div class="dnum-input-wrap">
-            <input class="input" type="text" id="useridInput" placeholder="可与设备dnum同时填写" aria-describedby="idError">
-            <span class="dnum-error" id="idError">设备dnum / 用户userid 至少填入一个值</span>
+            <input class="input" type="text" id="useridInput" placeholder="选填，可与设备dnum同时填写">
           </div>
         </div>
         <div class="preview-form__row preview-form__row--actions">
           <button type="button" class="btn btn-primary" id="previewFetchBtn">实时预览</button>
-          <span class="dnum-hint" id="dnumHint">输入设备dnum 或 用户userid 后，实时预览算法下发的推荐媒资数据</span>
+          <span class="dnum-hint" id="dnumHint">输入设备dnum后，实时预览算法下发的推荐媒资数据</span>
         </div>
       </div>
       <div class="preview-meta" id="previewMeta"></div>
       <div id="previewResult">
-        <div class="empty-state" id="emptyState">请输入设备dnum 或 用户userid 并点击「实时预览」，查看算法下发的填充内容</div>
+        <div class="empty-state" id="emptyState">请输入设备dnum并点击「实时预览」，查看算法下发的填充内容</div>
         <div class="media-grid" id="mediaGrid" style="display:none;"></div>
       </div>
     </div>
@@ -1744,7 +1744,7 @@
   var previewModal = document.getElementById("previewModal");
   var dnumInput = document.getElementById("dnumInput");
   var useridInput = document.getElementById("useridInput");
-  var idError = document.getElementById("idError");
+  var dnumError = document.getElementById("dnumError");
   var mediaGrid = document.getElementById("mediaGrid");
   var emptyState = document.getElementById("emptyState");
   var hoverTooltip = document.getElementById("hoverTooltip");
@@ -1763,7 +1763,7 @@
   }
   function isFeedMode() { return previewMode === "feed"; }
   function hasPreviewInputs() {
-    return !!appValue() && !!selectedCountryCode() && hasAnyId() &&
+    return !!appValue() && !!selectedCountryCode() && !!dnumValue() &&
       (!isFeedMode() || !!selectedLangCode());
   }
   appSelect.addEventListener("change", function () {
@@ -1777,26 +1777,25 @@
     }
   });
 
-  // ===== 设备dnum / 用户userid：至少填入一个值（可同时填写）=====
+  // ===== 设备dnum（必填）+ 用户userid（选填，可同时填写）=====
   function dnumValue() { return dnumInput.value.trim(); }
   function useridValue() { return useridInput.value.trim(); }
-  function hasAnyId() { return !!(dnumValue() || useridValue()); }
-  function idWord() { return "设备dnum 或 用户userid"; }
+  function idWord() { return "设备dnum"; }
   function escapeHtml(raw) {
     return String(raw).replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  function clearIdError() {
+  function clearDnumError() {
     dnumInput.classList.remove("is-error");
-    useridInput.classList.remove("is-error");
-    idError.style.display = "none";
+    dnumError.style.display = "none";
   }
-  // 说明条只展示已填写的标识；两者都为空时提示至少填一个
+  // 说明条：dnum 必填，userid 有值时一并展示
   function idSummary(fetched) {
-    var parts = [];
-    if (fetched && dnumValue()) parts.push("设备dnum「" + escapeHtml(dnumValue()) + "」");
-    if (fetched && useridValue()) parts.push("用户userid「" + escapeHtml(useridValue()) + "」");
-    return parts.length ? parts.join(" + ") : "设备dnum / 用户userid（至少填一个）";
+    var dnumText = (fetched && dnumValue())
+      ? "设备dnum「" + escapeHtml(dnumValue()) + "」"
+      : "设备dnum（待输入）";
+    var uid = useridValue();
+    return dnumText + (uid ? " + 用户userid「" + escapeHtml(uid) + "」" : "");
   }
 
   // ===== 国家搜索下拉：选择国家 + 输入 dnum/userid 后才有算法数据返回 =====
@@ -1898,7 +1897,7 @@
     countryTrigger.focus();
     // 国家变化使已有下发结果失效；若标识已填，两项齐备后直接返回算法数据
     if (previewModal.classList.contains("visible")) {
-      if (hasAnyId()) fetchPreview();
+      if (dnumValue()) fetchPreview();
       else invalidateResults();
     }
   }
@@ -2127,7 +2126,7 @@
     hideTooltip();
     updateConditionalFields();
     updateModalCopy();
-    updatePreviewMeta(hasAnyId());   // 关闭后重开弹窗保留上次标识时，说明条同步显示
+    updatePreviewMeta(!!dnumValue());   // 关闭后重开弹窗保留上次标识时，说明条同步显示
     previewModal.classList.add("visible");
     document.body.style.overflow = "hidden";
     // 0ms：等样式生效即可，避免长延时抢走用户已聚焦的国家下拉
@@ -2293,11 +2292,11 @@
     var titleEl = document.getElementById("modalTitle");
     var hintEl = document.getElementById("dnumHint");
     var word = idWord();
-    // 应用 / 国家 / 语言（feed）必填；设备dnum 与 用户userid 至少填一个
+    // 应用 / 国家 / 语言（feed）/ 设备dnum 必填；用户userid 选填
     var filterText = "应用、国家" + (isFeedMode() ? "、语言" : "");
     var pre = "选择" + filterText + "并输入" + word + "后";
     var preEmpty = "请先选择" + filterText + "，再输入" + word + "并点击「实时预览」";
-    var suffix = "（设备dnum / 用户userid 至少填入一个，可同时填写）";
+    var suffix = "（用户userid选填，可与设备dnum同时填写）";
     if (previewMode === "epg") {
       titleEl.textContent = "预览填充内容 · EPG直播";
       hintEl.textContent = pre + "，实时预览EPG直播栏目算法下发的频道填充数据" + suffix;
@@ -2447,15 +2446,14 @@
     }
     langSelect.classList.remove("is-error");
     langError.style.display = "none";
-    // 条件四：设备dnum / 用户userid 至少填入一个（可同时填写）
-    if (!hasAnyId()) {
+    // 条件四：必须输入设备dnum（用户userid 选填，可同时填写）
+    if (!dnumValue()) {
       dnumInput.classList.add("is-error");
-      useridInput.classList.add("is-error");
-      idError.style.display = "block";
+      dnumError.style.display = "block";
       dnumInput.focus();
       return;
     }
-    clearIdError();
+    clearDnumError();
     var spec = getPreviewSpec();
     updatePreviewMeta(true);
     if (spec.hasBlock && spec.count === 0) {
@@ -2480,8 +2478,7 @@
   dnumInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") fetchPreview();
   });
-  dnumInput.addEventListener("input", clearIdError);
-  useridInput.addEventListener("input", clearIdError);
+  dnumInput.addEventListener("input", clearDnumError);
   useridInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") fetchPreview();
   });
@@ -2602,13 +2599,13 @@
     mediaGrid.innerHTML = "";
     hideTooltip();
     updateModalCopy();
-    updatePreviewMeta(hasAnyId());
+    updatePreviewMeta(!!dnumValue());
   }
   function resetPreview() {
     invalidateResults();
     dnumInput.value = "";
     useridInput.value = "";
-    clearIdError();
+    clearDnumError();
     countrySelect.classList.remove("is-error");
     countryError.style.display = "none";
     appSelect.classList.remove("is-error");
